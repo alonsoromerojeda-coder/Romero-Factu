@@ -64,7 +64,7 @@ test('rellena los datos de la empresa y el logo', async () => {
   await captura('01-inicio')
   await pestana('Datos')
   await win.getByLabel('Nombre de la empresa (comercial)').fill('Toldos y Tapicería Romero')
-  await win.getByLabel('Nombre y apellidos del titular o razón social').fill('Antonio Romero Jeda')
+  await win.getByLabel('Nombre y apellidos del titular o razón social').fill('Nombre y Apellidos del Titular')
   await win.getByLabel(/^NIF/).fill('43123456E')
   await expect(win.getByText('Revise el NIF')).toBeVisible()
   await win.getByLabel(/^NIF/).fill('43123456C')

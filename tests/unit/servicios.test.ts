@@ -29,7 +29,7 @@ beforeEach(() => {
   d = baseDatosVacia()
   d.ajustes.empresa = {
     ...d.ajustes.empresa,
-    titular: 'Antonio Romero',
+    titular: 'Titular de Ejemplo',
     nif: '43000000R',
     direccion: 'Calle Mayor 1',
     cp: '07001',

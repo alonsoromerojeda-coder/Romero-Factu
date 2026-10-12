@@ -80,7 +80,7 @@ describe('plantilla y listado', () => {
     const d = baseDatosVacia()
     Object.assign(d.ajustes.empresa, {
       nombreComercial: 'Toldos Romero',
-      titular: 'Antonio Romero',
+      titular: 'Titular de Ejemplo',
       nif: '43000000R',
       direccion: 'Calle Mayor 1',
       cp: '07001',
