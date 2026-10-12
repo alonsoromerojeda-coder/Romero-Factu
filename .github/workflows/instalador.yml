@@ -1,0 +1,68 @@
+# Comprueba el programa y genera el instalador de Windows en cada cambio.
+# El instalador se descarga desde la pestaña "Actions" de GitHub (apartado "Artifacts").
+# Si se sube una etiqueta tipo v1.0.0, además se publica como "Release".
+
+name: Instalador de Windows
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    name: Pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  pruebas-windows:
+    name: Pruebas en Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-de-las-pruebas
+          path: test-results/
+          if-no-files-found: ignore
+
+  instalador:
+    name: Instalador
+    needs: pruebas
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Romero-Factu-Instalador
+          path: dist/*.exe
+          if-no-files-found: error
+      - name: Publicar en Releases (solo con etiqueta v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.exe

@@ -1,0 +1,88 @@
+# Romero Factu
+
+Programa de facturación sencillo para una empresa de toldos y tapicería. Funciona en
+Windows como un programa normal: icono en el escritorio, sin contraseñas y sin necesidad
+de internet.
+
+Tiene cinco pestañas:
+
+| Pestaña | Para qué sirve |
+| --- | --- |
+| **Facturas** | Facturas normales y proformas. Se rellenan, se revisan y al pulsar «Emitir factura» se crea el PDF y la factura queda bloqueada. |
+| **Presupuestos** | Presupuestos con validez y condiciones. Con un botón se cobra la señal y con otro se pasan a factura (la señal se descuenta sola). |
+| **Clientes** | Lista de clientes. Los clientes nuevos de las facturas y presupuestos se añaden aquí solos. |
+| **Datos** | Datos de la empresa y logo (salen en todos los documentos), IBAN, numeración y copias de seguridad. |
+| **Productos** | Productos y trabajos con su precio. Al escribir el nombre en una factura se rellenan solos. |
+
+## Instalarlo en el ordenador de tu padre
+
+1. En GitHub, entra en la pestaña **Actions** del repositorio y abre la última ejecución
+   correcta de «Instalador de Windows».
+2. Abajo, en **Artifacts**, descarga **Romero-Factu-Instalador** (es un .zip con el
+   instalador dentro).
+3. En el ordenador de tu padre, descomprime el .zip y haz doble clic en
+   `Romero-Factu-Instalador-x.y.z.exe`.
+4. Windows avisará de que es un programa desconocido (el instalador no está firmado):
+   pulsa **Más información → Ejecutar de todas formas**.
+5. Se instala solo, crea el icono **Romero Factu** en el escritorio y se abre.
+
+Para actualizarlo más adelante se hace lo mismo con el instalador nuevo: los datos no se
+tocan.
+
+> Si subes una etiqueta tipo `v1.0.0` (`git tag v1.0.0 && git push --tags`), el instalador
+> también se publica en la sección **Releases** del repositorio, que es más fácil de encontrar.
+
+## Dónde se guardan los datos
+
+- **Datos del programa** (clientes, productos, facturas…): `%APPDATA%\Romero Factu\datos\romero-factu.json`.
+- **Copias de seguridad automáticas**: `%APPDATA%\Romero Factu\copias\`. Se hace una cada
+  día, al abrir y al cerrar el programa, y se guardan las de los últimos 60 días.
+- **Copia extra (recomendado)**: en *Datos → Carpetas y copias de seguridad* se puede elegir
+  una carpeta de Google Drive, OneDrive o un USB donde también se copian.
+- **PDF de facturas y presupuestos**: `Documentos\Romero Factu\Facturas\2026\…` (la carpeta se
+  puede cambiar en *Datos*).
+- **Listados para la gestoría** (Excel por trimestre): `Documentos\Romero Factu\Listados\`.
+
+Desinstalar el programa **no** borra los datos.
+
+## Guía rápida (para imprimir)
+
+**Hacer una factura**
+1. Pestaña *Facturas* → **Nueva factura** → elegir **Factura normal** o **Factura proforma**.
+2. Cliente: buscarlo en la lista o pulsar **Cliente nuevo** y escribir sus datos.
+3. Escribir el producto y elegirlo de la lista: el precio se pone solo. Poner la cantidad.
+4. **Vista previa** para ver cómo queda. Se puede cambiar todo.
+5. **Emitir factura**: se le pone el número, se guarda el PDF y ya no se puede cambiar.
+   Si luego hay un error: abrir la factura y pulsar **Hacer rectificativa**.
+
+**Hacer un presupuesto**
+1. Pestaña *Presupuestos* → **Nuevo presupuesto**, igual que una factura → **Guardar**.
+2. **PDF e imprimir** para dárselo al cliente.
+3. Si el cliente paga una señal: **Cobrar señal** → se hace la factura de la señal → emitirla.
+4. Cuando se termina el trabajo: **Pasar a factura** → revisar → **Emitir factura**.
+
+**Si la letra se ve pequeña**: botones **A−** y **A+** arriba a la derecha.
+
+## Para programar
+
+Hecho con Electron, React y TypeScript.
+
+```bash
+npm install          # instalar dependencias
+npm run dev          # abrir el programa en modo desarrollo
+npm test             # pruebas de la lógica (cálculos, numeración, señales…)
+npm run test:e2e     # pruebas del programa completo (en Linux: xvfb-run -a npm run test:e2e)
+npm run typecheck    # comprobar tipos
+npm run dist:win     # generar el instalador (necesita Windows; en GitHub se hace solo)
+```
+
+Estructura:
+
+- `src/shared/` — tipos, cálculos de importes e IVA, numeración, NIF, formato español.
+- `src/main/` — proceso principal: guardado de datos (`almacen.ts`), operaciones
+  (`servicios.ts`), plantilla del PDF (`plantilla.ts`), PDF e impresión, Excel y copias.
+- `src/preload/` — puente seguro entre la interfaz y el proceso principal.
+- `src/renderer/` — la interfaz (React).
+- `tests/unit/` y `tests/e2e/` — pruebas.
+
+Lo que falta por hacer y lo que hay que pasar está en [PENDIENTES.md](PENDIENTES.md).

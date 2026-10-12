@@ -1,0 +1,40 @@
+# Romero Factu
+
+Programa de facturación de escritorio (Windows) para la empresa de toldos y tapicería del
+padre del usuario. El padre no se lleva bien con los programas modernos: todo tiene que ser
+muy sencillo, en castellano, con letra y botones grandes y sin palabras técnicas.
+
+## Datos del negocio
+
+- Autónomo en Baleares (régimen común): las facturas llevan IVA (21 % por defecto).
+- Otros impuestos (IRPF, recargo de equivalencia): pendiente de confirmar.
+- Verifactu le obliga desde el 1 de julio de 2027 (ver PENDIENTES.md).
+
+## Reglas que no hay que romper
+
+- Una factura emitida no se cambia ni se borra: los errores se corrigen con una
+  rectificativa (serie propia).
+- Las proformas y los presupuestos tienen su propia numeración y no gastan números de
+  factura. Las facturas se numeran al emitirse, en orden de fecha, por año.
+- Los documentos guardan una copia de los datos del cliente y, al emitir, de la empresa.
+- Al desinstalar o actualizar nunca se tocan los datos del usuario.
+
+## Comandos
+
+- `npm test` — pruebas unitarias (vitest).
+- `xvfb-run -a npm run test:e2e` — pruebas de punta a punta con Playwright sobre Electron.
+- `npm run typecheck` — tipos.
+- `npm run dev` — modo desarrollo.
+- El instalador de Windows lo genera GitHub Actions (`.github/workflows/instalador.yml`).
+
+En este entorno en la nube, `npm install` con npm 10 puede fallar con el error
+`Cannot read properties of null (reading 'edgesOut')`: usar `npx -y npm@11 install …`.
+La descarga del binario de Electron falla a través del proxy: descargar el zip con curl desde
+GitHub, comprobar el sha256 con `node_modules/electron/checksums.json`, descomprimirlo en
+`node_modules/electron/dist` y crear `node_modules/electron/path.txt` con `electron`.
+
+## Pendientes del usuario
+
+En `PENDIENTES.md` están las cosas que el usuario tiene que pasar (lista de productos,
+factura de ejemplo del programa antiguo, etc.). Cuando se termine una tanda de trabajo,
+recuérdale los puntos que sigan abiertos.

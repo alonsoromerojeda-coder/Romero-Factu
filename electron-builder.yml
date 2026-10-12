@@ -1,0 +1,29 @@
+# Configuración del instalador de Windows (se genera con: npm run dist:win)
+appId: es.romero.factu
+productName: Romero Factu
+copyright: Copyright © 2026 Romero
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**/*
+  - resources/**/*
+  - package.json
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+  artifactName: Romero-Factu-Instalador-${version}.${ext}
+nsis:
+  # Instalación de un solo clic: sin preguntas, para el usuario actual (no pide permisos de administrador).
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Romero Factu
+  runAfterFinish: true
+  # Al desinstalar NUNCA se borran los datos (facturas, clientes…).
+  deleteAppDataOnUninstall: false
+  installerLanguages: [es_ES]
+  language: '3082'
