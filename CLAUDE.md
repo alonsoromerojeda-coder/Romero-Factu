@@ -30,7 +30,9 @@ muy sencillo, en castellano, con letra y botones grandes y sin palabras técnica
 - `npm run dev` — modo desarrollo.
 - El instalador de Windows lo genera GitHub Actions (`.github/workflows/instalador.yml`).
   Al subir una etiqueta `vX.Y.Z` (igual que la versión de package.json) se publica en
-  Releases; el enlace de descarga de la última es `…/releases/latest`.
+  Releases; el enlace de descarga de la última es `…/releases/latest`. Desde el entorno en
+  la nube no se pueden subir etiquetas (el proxy de git responde 403): la release la crea el
+  usuario en GitHub (Releases → Create a new release, etiqueta vX.Y.Z, rama de trabajo).
 
 En este entorno en la nube, `npm install` con npm 10 puede fallar con el error
 `Cannot read properties of null (reading 'edgesOut')`: usar `npx -y npm@11 install …`.

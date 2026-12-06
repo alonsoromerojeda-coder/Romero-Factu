@@ -18,21 +18,23 @@ Tiene cinco pestañas:
 
 Solo hace falta **un archivo**: el instalador. No hay que instalar nada más (ni internet).
 
-1. Entra en GitHub con tu cuenta (el repositorio es privado) y abre
-   **https://github.com/alonsoromerojeda-coder/Romero-Factu/releases/latest**.
-2. Descarga `Romero-Factu-Instalador-x.y.z.exe`. Si lo descargas en otro ordenador, pásalo
-   con un USB.
-3. En el ordenador de tu padre, haz doble clic en el instalador. Windows avisará de que es un
-   programa desconocido (el instalador no está firmado): pulsa **Más información →
-   Ejecutar de todas formas**.
+1. Entra en GitHub con tu cuenta (el repositorio es privado), pestaña **Actions**, y abre la
+   última ejecución correcta (con ✓ verde) de «Instalador de Windows».
+2. Abajo, en **Artifacts**, descarga **Romero-Factu-Instalador**. Es un .zip con el
+   instalador dentro. Si lo descargas en otro ordenador, pásalo con un USB.
+3. En el ordenador de tu padre, descomprime el .zip y haz doble clic en
+   `Romero-Factu-Instalador-x.y.z.exe`. Windows avisará de que es un programa desconocido
+   (el instalador no está firmado): pulsa **Más información → Ejecutar de todas formas**.
 4. Se instala solo, crea el icono **Romero Factu** en el escritorio y se abre.
 
 Para actualizarlo más adelante se hace lo mismo con el instalador nuevo: los datos no se
-tocan.
+tocan. Los archivos de *Artifacts* se borran a los 90 días.
 
-> Cada versión nueva se publica subiendo una etiqueta igual que la versión de
-> `package.json` (por ejemplo `git tag v1.0.1 && git push origin v1.0.1`). Cada cambio en
-> GitHub también genera el instalador en la pestaña **Actions** (apartado *Artifacts*).
+**Enlace fijo (opcional).** En GitHub: **Releases → Create a new release** → en *Choose a
+tag* escribe la versión de `package.json` con una v delante (por ejemplo `v1.0.0`) → en
+*Target* elige la rama de trabajo (no `main`) → **Publish release**. A los pocos minutos
+GitHub añade el instalador a esa página, y siempre estará en
+`https://github.com/alonsoromerojeda-coder/Romero-Factu/releases/latest`.
 
 ## Dónde se guardan los datos
 
