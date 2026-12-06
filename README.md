@@ -45,7 +45,7 @@ Para que funcione:
 1. El repositorio tiene que ser **público** (el programa no guarda ninguna contraseña de
    GitHub). *Settings → General → Danger Zone → Change visibility → Make public*.
 2. Cada versión nueva se **publica en Releases** con la etiqueta igual a la versión de
-   `package.json` (por ejemplo `v1.1.1`), como se explica arriba. En cuanto está publicada
+   `package.json` (por ejemplo `1.1.1`), como se explica arriba. En cuanto está publicada
    (unos 5 minutos, lo que tarda GitHub en añadir los archivos), el programa de tu padre la
    ve.
 
@@ -53,9 +53,10 @@ La primera vez hay que instalar a mano una versión que ya tenga el botón (1.1.
 posterior); a partir de ahí, todo con el botón.
 
 **Publicar una versión en Releases.** En GitHub: **Releases → Create a new release** → en
-*Choose a tag* escribe la versión de `package.json` con una v delante (por ejemplo `v1.0.0`)
-→ **Publish release**. A los pocos minutos GitHub añade el instalador y el enlace directo de
-arriba empieza a funcionar. Para que funcione sin iniciar sesión, el repositorio tiene que
+*Choose a tag* escribe la versión de `package.json` (por ejemplo `1.2.0`; con o sin una v
+delante) → **Publish release**. A los pocos minutos GitHub añade el instalador y los archivos
+de actualización, y el enlace directo de arriba empieza a funcionar. Si la versión no es la
+de `package.json`, no se añade nada (la ejecución en *Actions* sale en rojo y lo explica). Para que funcione sin iniciar sesión, el repositorio tiene que
 ser público (*Settings → General → Danger Zone → Change visibility*).
 
 **Sin Releases.** Cada cambio en GitHub también genera el instalador en la pestaña

@@ -29,8 +29,8 @@ muy sencillo, en castellano, con letra y botones grandes y sin palabras técnica
 - `npm run typecheck` — tipos.
 - `npm run dev` — modo desarrollo.
 - El instalador de Windows lo genera GitHub Actions (`.github/workflows/instalador.yml`).
-  Al subir una etiqueta `vX.Y.Z` (igual que la versión de package.json) se publica en
-  Releases. El instalador se llama siempre `Romero-Factu-Instalador.exe` (sin versión), así
+  Al publicar una release en GitHub con la etiqueta `X.Y.Z` o `vX.Y.Z` (igual que la versión
+  de package.json), el flujo le añade el instalador, `latest.yml` y el `.blockmap`. El instalador se llama siempre `Romero-Factu-Instalador.exe` (sin versión), así
   que el enlace directo no cambia nunca:
   `https://github.com/alonsoromerojeda-coder/Romero-Factu/releases/latest/download/Romero-Factu-Instalador.exe`. Desde el entorno en
   la nube no se pueden subir etiquetas (el proxy de git responde 403): la release la crea el
@@ -45,8 +45,11 @@ Para sacar una versión con cambios:
 1. Subir la versión: `npm version X.Y.Z --no-git-tag-version` (nunca publicar sin subirla:
    el programa compara la versión de `package.json` con la de la última release).
 2. Commit y push a la rama de trabajo; esperar a que GitHub Actions termine en verde.
-3. Pedir al usuario que cree la release `vX.Y.Z` en GitHub (desde aquí no se pueden subir
-   etiquetas). El flujo añade a la release el instalador, `latest.yml` y el `.blockmap`.
+3. Pedir al usuario que cree la release `X.Y.Z` en GitHub (desde aquí no se pueden crear
+   etiquetas ni releases, ni cambiar la configuración del repositorio). El flujo añade a la
+   release el instalador, `latest.yml` y el `.blockmap`. Si hiciera falta repetirlo:
+   Actions → Instalador de Windows → Run workflow, con la versión en «etiqueta».
+   El usuario publicó la 1.1.0 con la etiqueta `1.1.0` (sin v): seguir ese formato.
 
 En las pruebas, `ROMERO_FACTU_SIMULAR_ACTUALIZACION=9.9.9` simula una versión nueva sin
 descargar nada.
