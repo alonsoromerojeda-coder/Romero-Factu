@@ -42,6 +42,16 @@ const api: ApiRomero = {
   elegirCarpeta: (titulo) => invocar('elegirCarpeta', titulo),
   abrirCarpeta: (ruta) => invocar('abrirCarpeta', ruta),
 
+  buscarActualizacion: () => invocar('buscarActualizacion'),
+  instalarActualizacion: () => invocar('instalarActualizacion'),
+  alProgresoActualizacion: (fn) => {
+    const escuchar = (_evento: unknown, porcentaje: number) => fn(porcentaje)
+    ipcRenderer.on('romero:progresoActualizacion', escuchar)
+    return () => {
+      ipcRenderer.removeListener('romero:progresoActualizacion', escuchar)
+    }
+  },
+
   version: () => ipcRenderer.invoke('romero:version'),
   zoom: (factor) => webFrame.setZoomFactor(factor),
   cambiosSinGuardar: (hay) => ipcRenderer.send('romero:cambiosSinGuardar', hay)

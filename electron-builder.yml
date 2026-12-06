@@ -9,6 +9,13 @@ files:
   - out/**/*
   - resources/**/*
   - package.json
+# Las actualizaciones (botón «Actualizar ahora») se buscan en las versiones publicadas en
+# GitHub (Releases). El repositorio tiene que ser público para que el programa las vea.
+publish:
+  provider: github
+  owner: alonsoromerojeda-coder
+  repo: Romero-Factu
+  releaseType: release
 win:
   target:
     - target: nsis

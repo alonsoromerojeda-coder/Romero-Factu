@@ -56,6 +56,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run dist:win
+      - name: Comprobar que están los archivos de la actualización
+        shell: bash
+        run: |
+          ls -la dist
+          test -f dist/Romero-Factu-Instalador.exe
+          test -f dist/Romero-Factu-Instalador.exe.blockmap
+          test -f dist/latest.yml
+          cat dist/latest.yml
       - uses: actions/upload-artifact@v4
         with:
           name: Romero-Factu-Instalador
@@ -66,7 +74,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: Romero Factu ${{ github.ref_name }}
-          files: dist/Romero-Factu-Instalador.exe
+          # latest.yml y el .blockmap los usa el botón «Actualizar ahora» del programa.
+          files: |
+            dist/Romero-Factu-Instalador.exe
+            dist/Romero-Factu-Instalador.exe.blockmap
+            dist/latest.yml
           body: |
             ## Cómo instalarlo
 
@@ -75,4 +87,5 @@ jobs:
                **Más información → Ejecutar de todas formas**.
             3. Se instala solo y crea el icono **Romero Factu** en el escritorio.
 
-            Para actualizar, se hace lo mismo con el instalador nuevo: los datos no se tocan.
+            Si el programa ya está instalado no hace falta descargar nada: al abrirlo saldrá el
+            aviso «Hay una versión nueva» con el botón **Actualizar ahora**. Los datos no se tocan.

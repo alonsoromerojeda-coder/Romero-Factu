@@ -16,6 +16,7 @@ import {
   IconoRectificar,
   IconoSubir
 } from '../components/Iconos'
+import { useActualizacion } from '../lib/actualizacion'
 import { useApp } from '../lib/contexto'
 import { prepararLogo } from '../lib/util'
 import { alertaNif } from './Clientes'
@@ -27,11 +28,14 @@ export function Datos() {
   const [ajustes, setAjustes] = useState<Ajustes>(datos.ajustes)
   const [sucio, setSucio] = useState(false)
   const [copias, setCopias] = useState<InfoCopias | null>(null)
+  const [version, setVersion] = useState('')
+  const actualizacion = useActualizacion()
   const archivoLogo = useRef<HTMLInputElement>(null)
   const anio = Number(hoy().slice(0, 4))
 
   useEffect(() => {
     llamar(window.api.infoCopias()).then((info) => info && setCopias(info))
+    window.api.version().then(setVersion)
   }, [llamar])
 
   useEffect(() => {
@@ -419,6 +423,29 @@ export function Datos() {
               )}
             </div>
           </div>
+        </div>
+      </div>
+
+      <div className="tarjeta">
+        <h2>
+          <IconoSubir /> Programa
+        </h2>
+        <div className="fila">
+          <span style={{ flex: 1 }}>
+            Versión instalada: <strong>{version}</strong>
+            {actualizacion.estado?.nueva && (
+              <>
+                {' '}
+                · Hay una versión nueva: <strong>{actualizacion.estado.nueva}</strong>
+              </>
+            )}
+          </span>
+          <button
+            className="boton grande"
+            onClick={() => (actualizacion.estado?.nueva ? actualizacion.actualizar() : actualizacion.buscarAMano())}
+          >
+            <IconoSubir /> {actualizacion.estado?.nueva ? 'Actualizar ahora' : 'Buscar actualizaciones'}
+          </button>
         </div>
       </div>
 

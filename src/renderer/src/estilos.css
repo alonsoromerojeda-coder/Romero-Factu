@@ -1029,3 +1029,25 @@ select.entrada {
     max-width: 170px;
   }
 }
+
+/* --- Actualizaciones -------------------------------------------------- */
+
+.aviso-actualizacion {
+  max-width: 1280px;
+  margin: 0 auto 18px;
+}
+
+.barra-progreso {
+  height: 22px;
+  border-radius: 11px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.barra-progreso div {
+  height: 100%;
+  background: var(--primario);
+  transition: width 0.3s ease;
+}

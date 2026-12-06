@@ -36,6 +36,23 @@ muy sencillo, en castellano, con letra y botones grandes y sin palabras técnica
   la nube no se pueden subir etiquetas (el proxy de git responde 403): la release la crea el
   usuario en GitHub (Releases → Create a new release, etiqueta vX.Y.Z, rama de trabajo).
 
+## Versiones nuevas (actualizaciones)
+
+El programa se actualiza con un botón (electron-updater, `src/main/actualizaciones.ts`):
+mira la última versión publicada en GitHub Releases (repositorio público) y la instala.
+Para sacar una versión con cambios:
+
+1. Subir la versión: `npm version X.Y.Z --no-git-tag-version` (nunca publicar sin subirla:
+   el programa compara la versión de `package.json` con la de la última release).
+2. Commit y push a la rama de trabajo; esperar a que GitHub Actions termine en verde.
+3. Pedir al usuario que cree la release `vX.Y.Z` en GitHub (desde aquí no se pueden subir
+   etiquetas). El flujo añade a la release el instalador, `latest.yml` y el `.blockmap`.
+
+En las pruebas, `ROMERO_FACTU_SIMULAR_ACTUALIZACION=9.9.9` simula una versión nueva sin
+descargar nada.
+
+## Entorno en la nube
+
 En este entorno en la nube, `npm install` con npm 10 puede fallar con el error
 `Cannot read properties of null (reading 'edgesOut')`: usar `npx -y npm@11 install …`.
 La descarga del binario de Electron falla a través del proxy: descargar el zip con curl desde

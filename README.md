@@ -29,7 +29,28 @@ https://github.com/alonsoromerojeda-coder/Romero-Factu/releases/latest/download/
    firmado): pulsa **Más información → Ejecutar de todas formas**.
 4. Se instala solo, crea el icono **Romero Factu** en el escritorio y se abre.
 
-Para actualizarlo más adelante se usa el mismo enlace: los datos no se tocan.
+## Actualizaciones (botón «Actualizar ahora»)
+
+Desde la versión 1.1.0 el programa se actualiza solo con un botón:
+
+- Al abrirlo, si hay una versión nueva publicada, sale arriba el aviso **«Hay una versión
+  nueva del programa»** con el botón **Actualizar ahora**. Se descarga, el programa se
+  cierra y se vuelve a abrir ya actualizado. Antes hace una copia de seguridad y no se
+  pierde nada.
+- También se puede mirar a mano en **Datos → Programa → Buscar actualizaciones**.
+- Si está editando un documento sin guardar, primero pide guardarlo.
+
+Para que funcione:
+
+1. El repositorio tiene que ser **público** (el programa no guarda ninguna contraseña de
+   GitHub). *Settings → General → Danger Zone → Change visibility → Make public*.
+2. Cada versión nueva se **publica en Releases** con la etiqueta igual a la versión de
+   `package.json` (por ejemplo `v1.1.1`), como se explica arriba. En cuanto está publicada
+   (unos 5 minutos, lo que tarda GitHub en añadir los archivos), el programa de tu padre la
+   ve.
+
+La primera vez hay que instalar a mano una versión que ya tenga el botón (1.1.0 o
+posterior); a partir de ahí, todo con el botón.
 
 **Publicar una versión en Releases.** En GitHub: **Releases → Create a new release** → en
 *Choose a tag* escribe la versión de `package.json` con una v delante (por ejemplo `v1.0.0`)

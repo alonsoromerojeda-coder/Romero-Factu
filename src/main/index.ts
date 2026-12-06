@@ -6,6 +6,7 @@ import { basename, dirname, join } from 'node:path'
 import type { ApiRomero, DatosApp } from '@shared/api'
 import { anioDe, nombreArchivoSeguro } from '@shared/formato'
 import type { Ajustes, BaseDatos, Documento } from '@shared/tipos'
+import { buscarActualizacion, descargarActualizacion, instalarYReiniciar } from './actualizaciones'
 import { Almacen, ErrorDatos, leerArchivoDatos } from './almacen'
 import { hacerCopias, listarCopias } from './copias'
 import { escribirListado, filasListado } from './excel'
@@ -167,7 +168,7 @@ type DatosDe<T> =
   T extends Promise<infer U> ? (Extract<U, { ok: true }> extends { datos: infer D } ? D : never) : never
 
 type Manejadores = {
-  [K in Exclude<keyof ApiRomero, 'version' | 'zoom' | 'cambiosSinGuardar'>]: (
+  [K in Exclude<keyof ApiRomero, 'version' | 'zoom' | 'cambiosSinGuardar' | 'alProgresoActualizacion'>]: (
     ...args: Parameters<ApiRomero[K]>
   ) => DatosDe<ReturnType<ApiRomero[K]>> | Promise<DatosDe<ReturnType<ApiRomero[K]>>>
 }
@@ -321,6 +322,24 @@ const manejadores: Manejadores = {
   abrirCarpeta: async (ruta) => {
     await fs.mkdir(ruta, { recursive: true })
     await abrirRuta(ruta)
+    return null
+  },
+
+  buscarActualizacion: () => buscarActualizacion(),
+  instalarActualizacion: async () => {
+    if (hayCambiosSinGuardar) {
+      throw new s.ErrorUsuario(
+        'Antes de actualizar, guarde el documento que está editando (o salga de él sin guardar).'
+      )
+    }
+    await descargarActualizacion((porcentaje) => {
+      ventana?.webContents.send('romero:progresoActualizacion', porcentaje)
+    })
+    // Antes de cerrar para instalar, copia de seguridad del trabajo del día.
+    await copiasDeSeguridad().catch((error) => console.error('Copia de seguridad:', error))
+    copiaAlSalirHecha = true
+    // Un momento para que se vea el aviso de que el programa se va a reiniciar.
+    setTimeout(instalarYReiniciar, 2000)
     return null
   }
 }

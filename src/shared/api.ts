@@ -29,6 +29,15 @@ export interface ResultadoEmision extends ConDocumento {
   errorPdf: string | null
 }
 
+export interface EstadoActualizacion {
+  /** Versión instalada. */
+  actual: string
+  /** Versión nueva que se puede instalar, o null si ya tiene la última. */
+  nueva: string | null
+  /** true en la copia de desarrollo o de pruebas, que no busca actualizaciones. */
+  desactivadas: boolean
+}
+
 export interface ResultadoCopia {
   local: string
   extra: string | null
@@ -72,6 +81,16 @@ export interface ApiRomero {
   restaurarCopia(): Promise<Resultado<DatosApp | null>>
   elegirCarpeta(titulo: string): Promise<Resultado<string | null>>
   abrirCarpeta(ruta: string): Promise<Resultado<null>>
+
+  /** Mira en internet si hay una versión nueva del programa. */
+  buscarActualizacion(): Promise<Resultado<EstadoActualizacion>>
+  /**
+   * Descarga la versión nueva, hace copia de seguridad y reinicia el programa para
+   * instalarla. Mientras descarga avisa con `alProgresoActualizacion`.
+   */
+  instalarActualizacion(): Promise<Resultado<null>>
+  /** Avisa del porcentaje descargado de la actualización. Devuelve la función para dejar de escuchar. */
+  alProgresoActualizacion(fn: (porcentaje: number) => void): () => void
 
   version(): Promise<string>
   /** Tamaño de todo (letra incluida): 1 = normal. */

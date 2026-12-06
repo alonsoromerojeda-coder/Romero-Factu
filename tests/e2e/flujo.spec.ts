@@ -309,6 +309,11 @@ test('crea el listado para la gestoría y hace copia de seguridad', async () => 
   await win.getByRole('button', { name: 'Hacer una copia ahora' }).click()
   await expect(win.getByText('Copia de seguridad hecha')).toBeVisible()
   await win.getByRole('button', { name: 'Entendido' }).click()
+
+  // La copia de pruebas no busca actualizaciones (solo el programa instalado).
+  await win.getByRole('button', { name: 'Buscar actualizaciones' }).click()
+  await expect(win.getByText('no busca versiones nuevas')).toBeVisible()
+  await win.getByRole('button', { name: 'Entendido' }).click()
 })
 
 test('la letra se puede agrandar', async () => {

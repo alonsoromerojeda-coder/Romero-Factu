@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactElement, type ReactNode } from 'react'
 import type { DatosApp } from '@shared/api'
 import { IconoCheck, IconoClientes, IconoEmpresa, IconoFactura, IconoPresupuesto, IconoProductos } from './components/Iconos'
 import { VentanaDialogo } from './components/Modal'
+import { AvisoActualizacion, ProveedorActualizacion } from './lib/actualizacion'
 import { ProveedorApp, useApp, type Seccion } from './lib/contexto'
 import { Clientes } from './pages/Clientes'
 import { Datos } from './pages/Datos'
@@ -125,7 +126,10 @@ function Contenido() {
         </nav>
         <ControlTamano />
       </header>
-      <main className="contenido">{pagina}</main>
+      <main className="contenido">
+        <AvisoActualizacion />
+        {pagina}
+      </main>
     </div>
   )
 }
@@ -170,7 +174,9 @@ export function App() {
         ) : null
       }
     >
-      <Contenido />
+      <ProveedorActualizacion>
+        <Contenido />
+      </ProveedorActualizacion>
     </ProveedorApp>
   )
 }
