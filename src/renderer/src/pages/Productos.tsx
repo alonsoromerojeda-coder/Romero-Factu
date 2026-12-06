@@ -150,7 +150,9 @@ export function Productos() {
       <div className="cabecera-pagina">
         <div>
           <h1>Productos</h1>
-          <div className="subtitulo">Al escribir el nombre en una factura, se rellenan solos el precio y los datos</div>
+          <div className="subtitulo">
+            Al escribir su nombre en un presupuesto o una factura, se rellenan solos el precio y los datos
+          </div>
         </div>
         <button className="boton grande primario" onClick={() => setAbierto('nuevo')}>
           <IconoMas /> Nuevo producto
@@ -205,7 +207,8 @@ export function Productos() {
             {datos.productos.length === 0 ? (
               <>
                 <strong>Todavía no hay productos</strong>
-                Añádalos con «Nuevo producto», o desde una factura con el botón «Guardar como producto».
+                Añádalos con «Nuevo producto», o desde un presupuesto o una factura con el botón «Guardar como
+                producto».
               </>
             ) : (
               <>

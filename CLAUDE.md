@@ -6,8 +6,11 @@ muy sencillo, en castellano, con letra y botones grandes y sin palabras técnica
 
 ## Datos del negocio
 
-- Autónomo en Baleares (régimen común): las facturas llevan IVA (21 % por defecto).
-- Otros impuestos (IRPF, recargo de equivalencia): pendiente de confirmar.
+- Autónomo en Baleares (régimen común): las facturas solo llevan IVA (21 % por defecto),
+  sin retención de IRPF ni recargo de equivalencia.
+- No hay lista de productos inicial: se escriben en cada presupuesto o factura y se guardan
+  solo los que él quiera, con el botón «Guardar como producto» (no guardarlos solos).
+- El formato genérico de los PDF está aprobado.
 - Verifactu le obliga desde el 1 de julio de 2027 (ver PENDIENTES.md).
 
 ## Reglas que no hay que romper
@@ -26,6 +29,8 @@ muy sencillo, en castellano, con letra y botones grandes y sin palabras técnica
 - `npm run typecheck` — tipos.
 - `npm run dev` — modo desarrollo.
 - El instalador de Windows lo genera GitHub Actions (`.github/workflows/instalador.yml`).
+  Al subir una etiqueta `vX.Y.Z` (igual que la versión de package.json) se publica en
+  Releases; el enlace de descarga de la última es `…/releases/latest`.
 
 En este entorno en la nube, `npm install` con npm 10 puede fallar con el error
 `Cannot read properties of null (reading 'edgesOut')`: usar `npx -y npm@11 install …`.

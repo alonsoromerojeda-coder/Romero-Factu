@@ -775,9 +775,7 @@ export function EditorDocumento({
         <div className="pie-lineas">
           <div className="suave pequeno" style={{ maxWidth: 520 }}>
             {!soloLectura &&
-              (datos.productos.length > 0
-                ? 'Al escribir el nombre de un producto, elíjalo de la lista y se pondrán solos el precio y los datos.'
-                : 'Cuando tenga productos en la pestaña Productos, al escribir su nombre se rellenarán solos.')}
+              'Escriba el producto o trabajo. Si lo tiene guardado, elíjalo de la lista y se pondrá solo el precio. Si es uno que va a repetir, pulse «Guardar como producto» para tenerlo la próxima vez.'}
           </div>
           <Totales lineas={soloLectura ? (guardado?.lineas ?? []) : form.lineas} />
         </div>

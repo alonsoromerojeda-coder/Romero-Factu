@@ -12,25 +12,27 @@ Tiene cinco pestañas:
 | **Presupuestos** | Presupuestos con validez y condiciones. Con un botón se cobra la señal y con otro se pasan a factura (la señal se descuenta sola). |
 | **Clientes** | Lista de clientes. Los clientes nuevos de las facturas y presupuestos se añaden aquí solos. |
 | **Datos** | Datos de la empresa y logo (salen en todos los documentos), IBAN, numeración y copias de seguridad. |
-| **Productos** | Productos y trabajos con su precio. Al escribir el nombre en una factura se rellenan solos. |
+| **Productos** | Productos y trabajos con su precio. Al escribir el nombre en un presupuesto o una factura salen en una lista para elegirlos. Los nuevos se guardan con el botón «Guardar como producto» (los raros, simplemente no se guardan). |
 
 ## Instalarlo en el ordenador de tu padre
 
-1. En GitHub, entra en la pestaña **Actions** del repositorio y abre la última ejecución
-   correcta de «Instalador de Windows».
-2. Abajo, en **Artifacts**, descarga **Romero-Factu-Instalador** (es un .zip con el
-   instalador dentro).
-3. En el ordenador de tu padre, descomprime el .zip y haz doble clic en
-   `Romero-Factu-Instalador-x.y.z.exe`.
-4. Windows avisará de que es un programa desconocido (el instalador no está firmado):
-   pulsa **Más información → Ejecutar de todas formas**.
-5. Se instala solo, crea el icono **Romero Factu** en el escritorio y se abre.
+Solo hace falta **un archivo**: el instalador. No hay que instalar nada más (ni internet).
+
+1. Entra en GitHub con tu cuenta (el repositorio es privado) y abre
+   **https://github.com/alonsoromerojeda-coder/Romero-Factu/releases/latest**.
+2. Descarga `Romero-Factu-Instalador-x.y.z.exe`. Si lo descargas en otro ordenador, pásalo
+   con un USB.
+3. En el ordenador de tu padre, haz doble clic en el instalador. Windows avisará de que es un
+   programa desconocido (el instalador no está firmado): pulsa **Más información →
+   Ejecutar de todas formas**.
+4. Se instala solo, crea el icono **Romero Factu** en el escritorio y se abre.
 
 Para actualizarlo más adelante se hace lo mismo con el instalador nuevo: los datos no se
 tocan.
 
-> Si subes una etiqueta tipo `v1.0.0` (`git tag v1.0.0 && git push --tags`), el instalador
-> también se publica en la sección **Releases** del repositorio, que es más fácil de encontrar.
+> Cada versión nueva se publica subiendo una etiqueta igual que la versión de
+> `package.json` (por ejemplo `git tag v1.0.1 && git push origin v1.0.1`). Cada cambio en
+> GitHub también genera el instalador en la pestaña **Actions** (apartado *Artifacts*).
 
 ## Dónde se guardan los datos
 
@@ -50,7 +52,8 @@ Desinstalar el programa **no** borra los datos.
 **Hacer una factura**
 1. Pestaña *Facturas* → **Nueva factura** → elegir **Factura normal** o **Factura proforma**.
 2. Cliente: buscarlo en la lista o pulsar **Cliente nuevo** y escribir sus datos.
-3. Escribir el producto y elegirlo de la lista: el precio se pone solo. Poner la cantidad.
+3. Escribir el producto. Si ya estaba guardado, elegirlo de la lista: el precio se pone solo.
+   Si es nuevo y se va a repetir, pulsar **Guardar como producto**. Poner la cantidad.
 4. **Vista previa** para ver cómo queda. Se puede cambiar todo.
 5. **Emitir factura**: se le pone el número, se guarda el PDF y ya no se puede cambiar.
    Si luego hay un error: abrir la factura y pulsar **Hacer rectificativa**.

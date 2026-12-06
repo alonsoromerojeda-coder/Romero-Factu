@@ -168,6 +168,10 @@ test('hace una factura con un cliente nuevo y la emite', async () => {
   // El cliente se ha guardado solo en Clientes.
   await pestana('Clientes')
   await expect(win.getByRole('cell', { name: 'Juan Pérez García' })).toBeVisible()
+
+  // Lo que se escribió a mano sin pulsar «Guardar como producto» no se guarda.
+  await pestana('Productos')
+  await expect(win.getByRole('row', { name: /Instalación/ })).toHaveCount(0)
 })
 
 test('presupuesto con señal y paso a factura', async () => {
@@ -257,7 +261,43 @@ test('proforma que pasa a factura, y borrar un borrador', async () => {
   await expect(win.getByRole('row', { name: new RegExp(`PRO-${ANIO}-0001`) })).toContainText('Proforma')
 })
 
+test('«Guardar como producto» lo guarda para elegirlo la próxima vez', async () => {
+  await pestana('Presupuestos')
+  await win.getByRole('button', { name: 'Nuevo presupuesto' }).click()
+  await win.getByLabel('Buscar el cliente').fill('juan')
+  await win.getByRole('option', { name: /Juan Pérez García/ }).click()
+  await win.getByLabel('Producto o concepto de la línea 1').fill('Cambio de lona de toldo')
+  await win.getByLabel('Precio sin IVA de la línea 1').fill('120')
+  await win.getByRole('button', { name: 'Guardar como producto' }).click()
+  await expect(win.getByRole('status')).toContainText('«Cambio de lona de toldo» guardado en Productos')
+  await expect(win.getByRole('button', { name: 'Guardar como producto' })).toHaveCount(0)
+  // Un trabajo raro que no se quiere guardar: basta con no pulsar el botón.
+  await win.getByRole('button', { name: 'Añadir otra línea' }).click()
+  await win.getByLabel('Producto o concepto de la línea 2').fill('Arreglo de una sombrilla')
+  await win.getByLabel('Precio sin IVA de la línea 2').fill('35')
+  await win.getByRole('button', { name: 'Guardar', exact: true }).click()
+  await expect(win.getByRole('heading', { name: new RegExp(`Presupuesto P-${ANIO}-`) })).toBeVisible()
+
+  // En el siguiente presupuesto ya sale en la lista con su precio.
+  await pestana('Presupuestos')
+  await win.getByRole('button', { name: 'Nuevo presupuesto' }).click()
+  await win.getByLabel('Buscar el cliente').fill('juan')
+  await win.getByRole('option', { name: /Juan Pérez García/ }).click()
+  await win.getByLabel('Producto o concepto de la línea 1').fill('lona de toldo')
+  await expect(win.getByRole('option', { name: /Cambio de lona de toldo/ })).toContainText('120,00 €')
+  await captura('15-producto-guardado-en-la-lista')
+  await win.getByRole('option', { name: /Cambio de lona de toldo/ }).click()
+  await expect(win.getByLabel('Precio sin IVA de la línea 1')).toHaveValue('120,00')
+  await win.getByRole('button', { name: 'Guardar', exact: true }).click()
+
+  await pestana('Productos')
+  await expect(win.getByRole('row', { name: /Cambio de lona de toldo/ })).toBeVisible()
+  await expect(win.getByRole('row', { name: /sombrilla/ })).toHaveCount(0)
+  await captura('16-productos')
+})
+
 test('crea el listado para la gestoría y hace copia de seguridad', async () => {
+  await pestana('Facturas')
   await win.getByRole('button', { name: 'Listado para la gestoría' }).click()
   await win.getByRole('button', { name: 'Crear el Excel' }).click()
   await expect(win.getByText('Listado creado')).toBeVisible()

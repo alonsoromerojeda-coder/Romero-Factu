@@ -795,6 +795,12 @@ select.entrada {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
 }
 
+.autocompletar ul.arriba {
+  top: auto;
+  bottom: calc(100% + 4px);
+  box-shadow: 0 -12px 28px rgba(0, 0, 0, 0.18);
+}
+
 .autocompletar li {
   padding: 10px 12px;
   border-radius: 8px;

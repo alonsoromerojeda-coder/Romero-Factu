@@ -1,6 +1,6 @@
 // Casilla de texto que sugiere opciones mientras se escribe.
 
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 export function Autocompletar<T>({
   valor,
@@ -34,6 +34,20 @@ export function Autocompletar<T>({
 }) {
   const [abierto, setAbierto] = useState(false)
   const [activa, setActiva] = useState(0)
+  const entrada = useRef<HTMLInputElement>(null)
+  const [posicion, setPosicion] = useState({ arriba: false, alto: 360 })
+
+  /** Si la casilla está abajo en la pantalla, la lista se abre hacia arriba. */
+  function abrir() {
+    const r = entrada.current?.getBoundingClientRect()
+    if (r) {
+      const sitioAbajo = window.innerHeight - r.bottom - 100 // la barra de botones de abajo
+      const sitioArriba = r.top - 90 // la barra de pestañas de arriba
+      const arriba = sitioAbajo < 240 && sitioArriba > sitioAbajo
+      setPosicion({ arriba, alto: Math.max(140, Math.min(360, arriba ? sitioArriba : sitioAbajo)) })
+    }
+    setAbierto(true)
+  }
 
   const visible = abierto && (valor.trim() !== '' || mostrarAlEnfocar)
   const hayOpciones = opciones.length > 0
@@ -45,7 +59,7 @@ export function Autocompletar<T>({
 
   function tecla(e: KeyboardEvent<HTMLInputElement>) {
     if (!visible) {
-      if (e.key === 'ArrowDown') setAbierto(true)
+      if (e.key === 'ArrowDown') abrir()
       return
     }
     if (e.key === 'ArrowDown') {
@@ -68,6 +82,7 @@ export function Autocompletar<T>({
   return (
     <div className="autocompletar">
       <input
+        ref={entrada}
         id={id}
         type="text"
         className="entrada"
@@ -81,15 +96,15 @@ export function Autocompletar<T>({
         readOnly={soloLectura}
         onChange={(e) => {
           alCambiarTexto(e.target.value)
-          setAbierto(true)
+          abrir()
           setActiva(0)
         }}
-        onFocus={() => setAbierto(true)}
+        onFocus={abrir}
         onBlur={() => setAbierto(false)}
         onKeyDown={tecla}
       />
       {visible && !soloLectura && (hayOpciones || textoSinResultados) && (
-        <ul role="listbox">
+        <ul role="listbox" className={posicion.arriba ? 'arriba' : undefined} style={{ maxHeight: posicion.alto }}>
           {hayOpciones
             ? opciones.map((o, i) => (
                 <li

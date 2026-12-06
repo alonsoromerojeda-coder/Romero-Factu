@@ -5,20 +5,17 @@ avanzado, Claude las recordará para que se las pases.
 
 ## Cosas que hay que pasar
 
-- [ ] **Documento de productos y precios** (Excel, PDF o foto). Algunos precios
-      son fijos y otros por unidad (metro, m², hora…). Con él se cargan todos los
-      productos de golpe en la pestaña Productos. Decir también si los precios de
-      la lista llevan el IVA incluido o no.
-- [ ] **Una factura y un presupuesto del programa antiguo** (foto o PDF, con los
-      datos del cliente tapados). Sirven para copiar el formato al que está
-      acostumbrado, los textos legales y la numeración. Mientras tanto se usa un
-      formato genérico y limpio.
 - [ ] **Nombre del programa antiguo** y si puede exportar los clientes a Excel,
       para importarlos y no tener que meterlos a mano.
 - [ ] **Último número de factura** del programa antiguo, para seguir la
       numeración (se pone en *Datos → Numeración*).
-- [ ] **Otros impuestos**: preguntarle si alguna factura lleva retención de IRPF
-      o recargo de equivalencia. Ahora mismo el programa solo pone IVA.
+
+## Ya resuelto
+
+- **Productos**: no hay lista inicial. Se escriben en cada presupuesto o factura y,
+  si se van a repetir, se guardan con el botón «Guardar como producto».
+- **Formato de los documentos**: el genérico está bien.
+- **Impuestos**: solo IVA (sin retención de IRPF ni recargo de equivalencia).
 
 ## Para más adelante
 
