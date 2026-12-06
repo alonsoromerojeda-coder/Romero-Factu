@@ -30,6 +30,7 @@ test('avisa de la versión nueva y la instala con un botón', async () => {
     await win.screenshot({ path: join(CAPTURAS, '20-aviso-actualizacion.png') })
 
     // Con un documento a medias no se actualiza (se perdería lo escrito).
+    await win.getByRole('navigation', { name: 'Secciones' }).getByRole('button', { name: 'Facturas', exact: true }).click()
     await win.getByRole('button', { name: 'Nueva factura' }).click()
     await win.getByRole('button', { name: /Factura normal/ }).click()
     await win.getByLabel(/^Nombre y apellidos o empresa/).fill('Cliente a medias')

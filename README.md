@@ -8,8 +8,8 @@ Tiene cinco pestañas:
 
 | Pestaña | Para qué sirve |
 | --- | --- |
-| **Facturas** | Facturas normales y proformas. Se rellenan, se revisan y al pulsar «Emitir factura» se crea el PDF y la factura queda bloqueada. |
 | **Presupuestos** | Presupuestos con validez y condiciones. Con un botón se cobra la señal y con otro se pasan a factura (la señal se descuenta sola). |
+| **Facturas** | Facturas normales y proformas. Se rellenan, se revisan y al pulsar «Emitir factura» se les pone número y se crea el PDF. Si luego hay un error, «Modificar factura» (conserva el número y rehace el PDF). |
 | **Clientes** | Lista de clientes. Los clientes nuevos de las facturas y presupuestos se añaden aquí solos. |
 | **Datos** | Datos de la empresa y logo (salen en todos los documentos), IBAN, numeración y copias de seguridad. |
 | **Productos** | Productos y trabajos con su precio. Al escribir el nombre en un presupuesto o una factura salen en una lista para elegirlos. Los nuevos se guardan con el botón «Guardar como producto» (los raros, simplemente no se guardan). |
@@ -84,8 +84,9 @@ Desinstalar el programa **no** borra los datos.
 3. Escribir el producto. Si ya estaba guardado, elegirlo de la lista: el precio se pone solo.
    Si es nuevo y se va a repetir, pulsar **Guardar como producto**. Poner la cantidad.
 4. **Vista previa** para ver cómo queda. Se puede cambiar todo.
-5. **Emitir factura**: se le pone el número, se guarda el PDF y ya no se puede cambiar.
-   Si luego hay un error: abrir la factura y pulsar **Hacer rectificativa**.
+5. **Emitir factura**: se le pone el número y se guarda el PDF.
+   Si luego hay un error: abrir la factura, pulsar **Modificar factura**, cambiar lo que
+   haga falta y **Guardar cambios** (conserva el número y rehace el PDF).
 
 **Hacer un presupuesto**
 1. Pestaña *Presupuestos* → **Nuevo presupuesto**, igual que una factura → **Guardar**.

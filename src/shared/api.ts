@@ -22,6 +22,8 @@ export interface DatosApp {
 export interface ConDocumento {
   documento: Documento
   datos: DatosApp
+  /** Aviso para el usuario aunque todo se haya guardado (por ejemplo, si no se pudo rehacer el PDF). */
+  aviso?: string | null
 }
 
 export interface ResultadoEmision extends ConDocumento {

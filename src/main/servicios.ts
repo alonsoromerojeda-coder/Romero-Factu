@@ -189,6 +189,7 @@ function limpiarEmpresa(e: Partial<DatosEmpresa>): DatosEmpresa {
     email: texto(e.email),
     web: texto(e.web),
     iban: texto(e.iban).toUpperCase(),
+    swift: texto(e.swift).toUpperCase(),
     logo: typeof e.logo === 'string' && e.logo.startsWith('data:image/') ? e.logo : null,
     textoPie: typeof e.textoPie === 'string' ? e.textoPie.trim() : ''
   }
@@ -359,11 +360,9 @@ export function guardarDocumento(
   if (entrada.id) {
     doc = documento(d, entrada.id)
     if (doc.tipo !== entrada.tipo) throw new ErrorUsuario('No se puede cambiar el tipo de un documento ya guardado.')
-    if (esFacturaEmitida(doc)) {
-      throw new ErrorUsuario(
-        'Esta factura ya está emitida y no se puede cambiar. Si hay un error, haga una factura rectificativa.'
-      )
-    }
+    // Las facturas emitidas se pueden modificar (conservan su número), pero la fecha tiene
+    // que seguir en orden con las demás facturas de la serie.
+    if (esFacturaEmitida(doc)) comprobarFechaDeFacturaEmitida(d, doc, entrada.fecha)
   } else {
     if (entrada.tipo === 'rectificativa') {
       throw new ErrorUsuario('Las rectificativas se hacen desde la factura que se quiere corregir.')
@@ -385,6 +384,12 @@ export function guardarDocumento(
   }
   doc.actualizado = ahora.toISOString()
 
+  if (esFacturaEmitida(doc)) {
+    const problemas = problemasDeFactura(d, doc, ahora)
+    if (problemas.length > 0) throw new ErrorUsuario(problemas.join('\n'))
+    doc.emisor = { ...d.ajustes.empresa, logo: null }
+  }
+
   if (esNuevo) {
     if (doc.tipo === 'presupuesto' || doc.tipo === 'proforma') asignarNumero(d, doc, doc.tipo)
     d.documentos.push(doc)
@@ -403,8 +408,42 @@ function ultimaEmitida(d: BaseDatos, serie: ClaveSerie, anio: number): Documento
   return ultima
 }
 
-/** Comprueba que la factura se puede emitir. Devuelve la lista de problemas. */
-export function problemasParaEmitir(d: BaseDatos, doc: Documento, ahora: Date = new Date()): string[] {
+/** Facturas emitidas justo antes y justo después de esta, en su serie y año. */
+function facturasVecinas(d: BaseDatos, doc: Documento): { anterior?: Documento; siguiente?: Documento } {
+  const n = doc.numeracion
+  if (!n) return {}
+  let anterior: Documento | undefined
+  let siguiente: Documento | undefined
+  for (const x of d.documentos) {
+    const m = x.numeracion
+    if (x === doc || x.estado !== 'emitida' || !m || m.serie !== n.serie || m.anio !== n.anio) continue
+    if (m.numero < n.numero && (!anterior || m.numero > (anterior.numeracion?.numero ?? 0))) anterior = x
+    if (m.numero > n.numero && (!siguiente || m.numero < (siguiente.numeracion?.numero ?? Infinity))) siguiente = x
+  }
+  return { anterior, siguiente }
+}
+
+/** Al modificar una factura emitida, su fecha no puede cambiar de año ni desordenarse. */
+function comprobarFechaDeFacturaEmitida(d: BaseDatos, doc: Documento, nuevaFecha: string): void {
+  const anio = doc.numeracion?.anio
+  if (anio && anioDe(nuevaFecha) !== anio) {
+    throw new ErrorUsuario(`La fecha tiene que ser del año ${anio}, como el número de la factura (${doc.codigo}).`)
+  }
+  const { anterior, siguiente } = facturasVecinas(d, doc)
+  if (anterior && nuevaFecha < anterior.fecha) {
+    throw new ErrorUsuario(
+      `La fecha no puede ser anterior a la de la factura ${anterior.codigo} (${fecha(anterior.fecha)}): las facturas tienen que ir en orden de fecha.`
+    )
+  }
+  if (siguiente && nuevaFecha > siguiente.fecha) {
+    throw new ErrorUsuario(
+      `La fecha no puede ser posterior a la de la factura ${siguiente.codigo} (${fecha(siguiente.fecha)}): las facturas tienen que ir en orden de fecha.`
+    )
+  }
+}
+
+/** Lo que una factura necesita para ser válida (cliente, líneas, datos de la empresa…). */
+function problemasDeFactura(d: BaseDatos, doc: Documento, ahora: Date): string[] {
   const problemas: string[] = []
   const faltan = datosEmpresaQueFaltan(d.ajustes.empresa)
   if (faltan.length > 0) {
@@ -422,8 +461,13 @@ export function problemasParaEmitir(d: BaseDatos, doc: Documento, ahora: Date = 
   if (doc.fecha > sumarDias(hoy(ahora), 60)) {
     problemas.push(`La fecha ${fecha(doc.fecha)} está muy lejos en el futuro. Revísela.`)
   }
+  return problemas
+}
+
+/** Comprueba que la factura se puede emitir. Devuelve la lista de problemas. */
+export function problemasParaEmitir(d: BaseDatos, doc: Documento, ahora: Date = new Date()): string[] {
+  const problemas = problemasDeFactura(d, doc, ahora)
   if (doc.tipo === 'rectificativa') {
-    if (!doc.motivoRectificacion) problemas.push('Escriba el motivo de la rectificación.')
     const original = buscar(d.documentos, doc.rectificaId)
     if (!original || original.estado !== 'emitida') {
       problemas.push('No se encuentra la factura que se rectifica.')
@@ -464,7 +508,7 @@ export function borrarDocumento(d: BaseDatos, id: string): void {
   if (!doc) return
   if (esFacturaEmitida(doc)) {
     throw new ErrorUsuario(
-      'Una factura emitida no se puede borrar. Si hay un error, haga una factura rectificativa.'
+      'Una factura emitida no se puede borrar. Si hay algún error, pulse «Modificar factura».'
     )
   }
   if (doc.tipo === 'presupuesto') {

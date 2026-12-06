@@ -66,7 +66,7 @@ export function ProveedorApp({
   renderNotificacion(texto: string | null): ReactNode
 }) {
   const [datos, setDatos] = useState(datosIniciales)
-  const [pantalla, setPantalla] = useState<Pantalla>({ seccion: 'facturas', clave: 0 })
+  const [pantalla, setPantalla] = useState<Pantalla>({ seccion: 'presupuestos', clave: 0 })
   const [dialogos, setDialogos] = useState<DialogoAbierto[]>([])
   const [notificacion, setNotificacion] = useState<string | null>(null)
   const cambios = useRef(false)

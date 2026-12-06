@@ -22,6 +22,7 @@ avanzado, Claude las recordará para que se las pases.
 - [ ] **Verifactu**. Como es autónomo (Baleares, régimen común), es obligatorio
       desde el **1 de julio de 2027**. Habrá que añadir el envío de cada factura a
       Hacienda y el código QR en el PDF. Hará falta su **certificado digital**.
-      El programa ya está preparado: las facturas se bloquean al emitirlas, la
-      numeración es correlativa y los errores se corrigen con rectificativas.
+      La numeración ya es correlativa. Como pediste, ahora las facturas emitidas se
+      pueden modificar: con Verifactu eso ya no estará permitido, así que habrá que
+      volver a bloquearlas y corregir los errores con facturas rectificativas.
 - [ ] **Versión en la nube**, para poder usarlo desde otros dispositivos.

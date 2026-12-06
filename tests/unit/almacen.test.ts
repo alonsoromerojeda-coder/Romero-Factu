@@ -85,7 +85,8 @@ describe('plantilla y listado', () => {
       direccion: 'Calle Mayor 1',
       cp: '07001',
       poblacion: 'Palma',
-      iban: 'ES12 3456'
+      iban: 'ES12 3456',
+      swift: 'CAIXESBBXXX'
     })
     const doc = s.guardarDocumento(d, {
       tipo: 'factura',
@@ -110,6 +111,15 @@ describe('plantilla y listado', () => {
     expect(html).toContain('181,50 €')
     expect(html).toContain('BORRADOR')
     expect(html).toContain('6 m²')
+    expect(html).toContain('SWIFT/BIC:</span> CAIXESBBXXX')
+    const presupuesto = s.guardarDocumento(
+      d,
+      { ...doc, id: undefined, tipo: 'presupuesto', clienteId: doc.clienteId, condiciones: 'Pago a 30 días' },
+      new Date(2026, 9, 12)
+    )
+    const htmlPresupuesto = htmlDocumento(presupuesto, d.ajustes.empresa, { logo: null, fuentes: null })
+    expect(htmlPresupuesto).toContain('Pago a 30 días')
+    expect(htmlPresupuesto).not.toContain('Conforme del cliente')
     s.emitirFactura(d, doc.id, new Date(2026, 9, 12))
     const emitida = htmlDocumento(doc, doc.emisor!, { logo: null, fuentes: null })
     expect(emitida).toContain('F-2026-0001')

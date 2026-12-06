@@ -113,13 +113,37 @@ describe('numeración', () => {
 })
 
 describe('emitir facturas', () => {
-  it('una factura emitida queda bloqueada y no se puede borrar', () => {
+  it('una factura emitida se puede modificar conservando su número, pero no borrar', () => {
     const f = s.guardarDocumento(d, entrada('factura'), AHORA)
     s.emitirFactura(d, f.id, AHORA)
     expect(f.estado).toBe('emitida')
     expect(f.emisor?.nif).toBe('43000000R')
-    expect(() => s.guardarDocumento(d, { ...entrada('factura'), id: f.id }, AHORA)).toThrow(/rectificativa/)
-    expect(() => s.borrarDocumento(d, f.id)).toThrow(/rectificativa/)
+    const modificada = s.guardarDocumento(
+      d,
+      { ...entrada('factura', { lineas: [linea('Toldo de brazos', 900)] }), id: f.id },
+      AHORA
+    )
+    expect(modificada.codigo).toBe('F-2026-0001')
+    expect(modificada.estado).toBe('emitida')
+    expect(calcularTotales(modificada.lineas).total).toBe(1089)
+    // Tiene que seguir siendo una factura válida.
+    expect(() =>
+      s.guardarDocumento(d, { ...entrada('factura', { lineas: [] }), id: f.id }, AHORA)
+    ).toThrow(/ninguna línea/)
+    expect(() => s.borrarDocumento(d, f.id)).toThrow(/Modificar factura/)
+  })
+
+  it('al modificar una factura, la fecha sigue en orden y en el mismo año', () => {
+    const f1 = s.guardarDocumento(d, entrada('factura', { fecha: '2026-10-01' }), AHORA)
+    s.emitirFactura(d, f1.id, AHORA)
+    const f2 = s.guardarDocumento(d, entrada('factura', { fecha: '2026-10-10' }), AHORA)
+    s.emitirFactura(d, f2.id, AHORA)
+    const cambiarFecha = (id: string, fechaNueva: string) =>
+      s.guardarDocumento(d, { ...entrada('factura', { fecha: fechaNueva }), id }, AHORA)
+    expect(() => cambiarFecha(f1.id, '2026-10-11')).toThrow(/posterior a la de la factura F-2026-0002/)
+    expect(() => cambiarFecha(f2.id, '2026-09-30')).toThrow(/anterior a la de la factura F-2026-0001/)
+    expect(() => cambiarFecha(f1.id, '2025-12-31')).toThrow(/año 2026/)
+    expect(cambiarFecha(f1.id, '2026-10-05').fecha).toBe('2026-10-05')
   })
 
   it('pide los datos de la empresa y el NIF del cliente', () => {
@@ -149,12 +173,7 @@ describe('rectificativas', () => {
     expect(r.tipo).toBe('rectificativa')
     expect(calcularTotales(r.lineas).total).toBe(-calcularTotales(f.lineas).total)
     expect(s.crearRectificativa(d, f.id, AHORA).id).toBe(r.id)
-    expect(() => s.emitirFactura(d, r.id, AHORA)).toThrow(/motivo/)
-    s.guardarDocumento(
-      d,
-      { ...entrada('rectificativa'), id: r.id, lineas: r.lineas, motivoRectificacion: 'Error en el precio' },
-      AHORA
-    )
+    // El motivo no es obligatorio.
     s.emitirFactura(d, r.id, AHORA)
     expect(r.codigo).toBe('R-2026-0001')
   })

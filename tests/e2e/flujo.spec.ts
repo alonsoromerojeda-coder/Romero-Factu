@@ -2,7 +2,7 @@
 // presupuestos con señal, rectificativas y listado para la gestoría.
 
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -51,7 +51,10 @@ test.beforeAll(async () => {
   })
   win = await app.firstWindow()
   await win.setViewportSize({ width: 1366, height: 768 })
-  await expect(win.getByRole('heading', { name: 'Facturas' })).toBeVisible()
+  // El programa empieza en Presupuestos, la primera pestaña.
+  await expect(win.getByRole('heading', { name: 'Presupuestos' })).toBeVisible()
+  const pestanas = await win.getByRole('navigation', { name: 'Secciones' }).getByRole('button').allInnerTexts()
+  expect(pestanas.map((t) => t.trim())).toEqual(['Presupuestos', 'Facturas', 'Clientes', 'Datos', 'Productos'])
 })
 
 test.afterAll(async () => {
@@ -77,6 +80,7 @@ test('rellena los datos de la empresa y el logo', async () => {
   await win.locator('input[type=file]').setInputFiles(join(RAIZ, 'resources', 'icono.png'))
   await expect(win.locator('.logo-vista img')).toBeVisible()
   await win.getByLabel('Cuenta bancaria (IBAN)').fill('ES91 2100 0418 4502 0005 1332')
+  await win.getByLabel('SWIFT / BIC').fill('caixesbbxxx')
   await win.getByLabel('Texto al pie de los documentos').fill('Inscrito en el Registro de ejemplo. Datos tratados según el RGPD.')
 
   // No deja salir sin guardar.
@@ -119,6 +123,9 @@ test('hace una factura con un cliente nuevo y la emite', async () => {
   await win.getByLabel(/^Nombre y apellidos o empresa/).fill('Juan Pérez García')
   await win.getByLabel(/^NIF \/ DNI/).fill('12345678Z')
   await win.getByLabel('Dirección').fill('Calle Mayor, 5, 2.º B')
+  // El correo electrónico tiene su sitio (antes salía en una casilla muy estrecha).
+  const correo = await win.getByLabel('Correo electrónico').boundingBox()
+  expect(correo!.width).toBeGreaterThan(300)
   await win.getByLabel('Código postal').fill('07001')
   await win.getByLabel('Población').fill('Palma')
 
@@ -129,7 +136,13 @@ test('hace una factura con un cliente nuevo y la emite', async () => {
   await win.getByLabel('Cantidad de la línea 2').fill('6')
   await win.getByLabel('Detalle de la línea 2').fill('Color verde. Medidas 3 × 2 m')
   await win.getByRole('button', { name: 'Añadir otra línea' }).click()
-  await win.getByLabel('Producto o concepto de la línea 3').fill('Instalación')
+  // Un texto largo se ve entero: la casilla crece hacia abajo.
+  const concepto3 = win.getByLabel('Producto o concepto de la línea 3')
+  const altoUnaLinea = (await concepto3.boundingBox())!.height
+  await concepto3.fill(
+    'Instalación del toldo en la terraza, con desmontaje del toldo antiguo y retirada de los restos al punto limpio'
+  )
+  expect((await concepto3.boundingBox())!.height).toBeGreaterThan(altoUnaLinea + 10)
   await win.getByLabel('Precio sin IVA de la línea 3').fill('60')
   await win.getByLabel('Descuento de la línea 3').fill('50')
 
@@ -154,7 +167,7 @@ test('hace una factura con un cliente nuevo y la emite', async () => {
   await win.getByRole('button', { name: 'Cerrar', exact: true }).click()
 
   await expect(win.getByRole('heading', { name: `Factura F-${ANIO}-0001` })).toBeVisible()
-  await expect(win.getByText('ya no se puede cambiar')).toBeVisible()
+  await expect(win.getByRole('button', { name: 'Modificar factura' })).toBeVisible()
   await captura('08-factura-emitida')
 
   const pdf = join(carpetaDocumentos, 'Facturas', ANIO, `F-${ANIO}-0001 - Juan Pérez García.pdf`)
@@ -208,23 +221,27 @@ test('presupuesto con señal y paso a factura', async () => {
   await expect(win.getByRole('heading', { name: `Factura F-${ANIO}-0003` })).toBeVisible()
 })
 
-test('rectifica una factura', async () => {
+test('modifica una factura emitida', async () => {
   await pestana('Facturas')
   await win.getByRole('row', { name: new RegExp(`F-${ANIO}-0001`) }).click()
-  await win.getByRole('button', { name: 'Hacer rectificativa' }).click()
-  await win.getByRole('button', { name: 'Sí, prepararla' }).click()
-  await expect(win.getByRole('heading', { name: 'Factura rectificativa' })).toBeVisible()
-  await expect(win.getByLabel('Totales')).toContainText('-762,30 €')
-  await win.getByRole('button', { name: 'Emitir factura' }).click()
-  await expect(win.getByText('Escriba el motivo de la rectificación')).toBeVisible()
-  await win.getByRole('button', { name: 'Entendido' }).click()
-  await win.getByLabel(/^Motivo de la rectificación/).fill('Error en las medidas de la lona')
-  await emitirFacturaAbierta()
-  await expect(win.getByRole('heading', { name: `Factura rectificativa R-${ANIO}-0001` })).toBeVisible()
-  await captura('12-rectificativa')
+  await expect(win.getByRole('button', { name: 'Hacer rectificativa' })).toHaveCount(0)
+  const pdf = join(carpetaDocumentos, 'Facturas', ANIO, `F-${ANIO}-0001 - Juan Pérez García.pdf`)
+  const antes = statSync(pdf).mtimeMs
+
+  await win.getByRole('button', { name: 'Modificar factura' }).click()
+  await expect(win.getByText(`Está modificando la factura F-${ANIO}-0001.`)).toBeVisible()
+  await win.getByLabel('Precio sin IVA de la línea 3').fill('80')
+  await expect(win.getByLabel('Totales')).toContainText('774,40 €')
+  await captura('12-modificando-factura')
+  await win.getByRole('button', { name: 'Guardar cambios' }).click()
+  await expect(win.getByRole('status')).toContainText(`Factura F-${ANIO}-0001 modificada`)
+  await expect(win.getByRole('heading', { name: `Factura F-${ANIO}-0001` })).toBeVisible()
+  await expect(win.getByRole('button', { name: 'Modificar factura' })).toBeVisible()
+  await expect(win.getByLabel('Totales')).toContainText('774,40 €')
+  expect(statSync(pdf).mtimeMs).toBeGreaterThan(antes)
 
   await pestana('Facturas')
-  await expect(win.getByRole('row', { name: new RegExp(`F-${ANIO}-0001`) })).toContainText('Rectificada')
+  await expect(win.getByRole('row', { name: new RegExp(`F-${ANIO}-0001`) })).toContainText('774,40 €')
   await captura('13-lista-facturas')
 })
 

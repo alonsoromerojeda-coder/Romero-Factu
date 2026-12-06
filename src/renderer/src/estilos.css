@@ -403,6 +403,7 @@ svg {
 .c-12 { grid-column: span 12; }
 .c-9 { grid-column: span 9; }
 .c-8 { grid-column: span 8; }
+.c-7 { grid-column: span 7; }
 .c-6 { grid-column: span 6; }
 .c-5 { grid-column: span 5; }
 .c-4 { grid-column: span 4; }
@@ -875,13 +876,24 @@ select.entrada {
   padding: 7px 10px;
 }
 
-.lineas .col-cantidad { width: 100px; }
-.lineas .col-unidad { width: 92px; }
-.lineas .col-precio { width: 128px; }
-.lineas .col-dto { width: 82px; }
-.lineas .col-iva { width: 92px; }
-.lineas .col-importe { width: 130px; }
-.lineas .col-quitar { width: 52px; }
+.lineas .col-cantidad { width: 86px; }
+.lineas .col-precio { width: 118px; }
+.lineas .col-dto { width: 68px; }
+.lineas .col-iva { width: 98px; }
+.lineas .col-importe { width: 114px; }
+.lineas .col-quitar { width: 48px; }
+
+.lineas th {
+  vertical-align: bottom;
+}
+
+/* Cuadros de texto que crecen hacia abajo cuando lo escrito no cabe en una línea. */
+.entrada.multilinea {
+  display: block;
+  resize: none;
+  overflow: hidden;
+  line-height: 1.35;
+}
 
 .lineas .importe {
   font-weight: 700;

@@ -113,8 +113,6 @@ table.totales tr.total td { background: var(--acento); color: #fff; font-weight:
   padding: 2.8mm 3mm; }
 table.totales tr.total td:first-child { border-radius: 1.2mm 0 0 1.2mm; box-shadow: .8px 0 0 var(--acento); }
 table.totales tr.total td:last-child { border-radius: 0 1.2mm 1.2mm 0; }
-.firma { margin-top: 10mm; display: flex; justify-content: flex-end; break-inside: avoid; page-break-inside: avoid; }
-.firma div { width: 80mm; border-top: .3mm solid #9ca3af; padding-top: 2mm; text-align: center; color: var(--gris); }
 .nota { margin-top: 6mm; color: var(--gris); font-style: italic; }
 .pie { margin-top: 10mm; padding-top: 3mm; border-top: .25mm solid var(--borde); color: var(--gris);
   font-size: 7.5pt; white-space: pre-line; break-inside: avoid; page-break-inside: avoid; }
@@ -215,6 +213,7 @@ export function htmlDocumento(doc: Documento, empresa: DatosEmpresa, opciones: O
   const bloquesInfo = [
     doc.formaPago ? `<div class="bloque"><span class="etiqueta">Forma de pago:</span> ${esc(doc.formaPago)}</div>` : '',
     empresa.iban ? `<div class="bloque"><span class="etiqueta">IBAN:</span> ${esc(empresa.iban)}</div>` : '',
+    empresa.swift ? `<div class="bloque"><span class="etiqueta">SWIFT/BIC:</span> ${esc(empresa.swift)}</div>` : '',
     doc.observaciones
       ? `<div class="bloque"><div class="etiqueta">Observaciones</div><div class="texto">${esc(doc.observaciones)}</div></div>`
       : ''
@@ -224,8 +223,6 @@ export function htmlDocumento(doc: Documento, empresa: DatosEmpresa, opciones: O
     doc.tipo === 'presupuesto' && doc.condiciones
       ? `<div class="aviso"><div class="etiqueta"><strong>Condiciones</strong></div><div class="texto">${esc(doc.condiciones)}</div></div>`
       : ''
-  const firma =
-    doc.tipo === 'presupuesto' ? `<div class="firma"><div>Conforme del cliente (fecha y firma)</div></div>` : ''
   const notaProforma =
     doc.tipo === 'proforma' ? `<div class="nota">Este documento es una factura proforma y no tiene validez como factura.</div>` : ''
   const pie = empresa.textoPie ? `<div class="pie">${esc(empresa.textoPie)}</div>` : ''
@@ -265,7 +262,6 @@ ${filas}
   <table class="totales">${filasTotales}</table>
 </div>
 ${condiciones}
-${firma}
 ${notaProforma}
 ${pie}
 </div>

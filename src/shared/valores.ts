@@ -30,6 +30,7 @@ export function empresaVacia(): DatosEmpresa {
     email: '',
     web: '',
     iban: '',
+    swift: '',
     logo: null,
     textoPie: ''
   }

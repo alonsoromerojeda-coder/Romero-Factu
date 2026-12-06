@@ -1,10 +1,11 @@
 // Tabla de productos y trabajos de un documento.
 
 import { Fragment, useRef } from 'react'
+import { useAlturaAutomatica } from '../lib/alturaAutomatica'
 import { calcularTotales, importeLinea } from '@shared/calculos'
 import { cantidad, coincide, euros, normalizarTexto, porcentaje } from '@shared/formato'
 import type { Linea, Producto } from '@shared/tipos'
-import { TIPOS_IVA, UNIDADES } from '@shared/valores'
+import { TIPOS_IVA } from '@shared/valores'
 import { Autocompletar } from './Autocompletar'
 import { EntradaNumero } from './Campos'
 import { IconoMas, IconoPapelera } from './Iconos'
@@ -27,6 +28,8 @@ function FilaLinea({
   enfocar: boolean
 }) {
   const filaRef = useRef<HTMLTableRowElement>(null)
+  const detalleRef = useRef<HTMLTextAreaElement>(null)
+  useAlturaAutomatica(detalleRef, linea.detalle)
   const sugerencias = linea.concepto.trim()
     ? productos.filter((p) => coincide(`${p.nombre} ${p.descripcion}`, linea.concepto)).slice(0, 8)
     : []
@@ -46,6 +49,7 @@ function FilaLinea({
           opciones={sugerencias}
           clave={(p) => p.id}
           autoFocus={enfocar}
+          multilinea
           etiquetaAccesible={`Producto o concepto de la línea ${numero}`}
           placeholder="Escriba el producto o trabajo"
           alElegir={(p) => {
@@ -73,8 +77,9 @@ function FilaLinea({
           )}
         />
         <textarea
-          className="entrada detalle"
-          rows={Math.max(1, linea.detalle.split('\n').length)}
+          ref={detalleRef}
+          className="entrada detalle multilinea"
+          rows={1}
           value={linea.detalle}
           placeholder="Detalle (opcional): medidas, color, modelo…"
           aria-label={`Detalle de la línea ${numero}`}
@@ -91,15 +96,6 @@ function FilaLinea({
           valor={linea.cantidad}
           alCambiar={(c) => alCambiar({ cantidad: c })}
           etiquetaAccesible={`Cantidad de la línea ${numero}`}
-        />
-      </td>
-      <td className="col-unidad">
-        <input
-          className="entrada"
-          value={linea.unidad}
-          list="lista-unidades-lineas"
-          aria-label={`Unidad de la línea ${numero}`}
-          onChange={(e) => alCambiar({ unidad: e.target.value })}
         />
       </td>
       <td className="col-precio">
@@ -202,18 +198,16 @@ export function EditorLineas({
 
   return (
     <>
-      <datalist id="lista-unidades-lineas">
-        {UNIDADES.map((u) => (
-          <option key={u} value={u} />
-        ))}
-      </datalist>
       <table className="lineas">
         <thead>
           <tr>
             <th>Producto o trabajo</th>
             <th className="col-cantidad">Cantidad</th>
-            <th className="col-unidad">Unidad</th>
-            <th className="col-precio">Precio sin IVA</th>
+            <th className="col-precio">
+              Precio
+              <br />
+              sin IVA
+            </th>
             <th className="col-dto">Dto. %</th>
             <th className="col-iva">IVA</th>
             <th className="col-importe num">Importe</th>

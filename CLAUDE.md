@@ -12,11 +12,17 @@ muy sencillo, en castellano, con letra y botones grandes y sin palabras técnica
   solo los que él quiera, con el botón «Guardar como producto» (no guardarlos solos).
 - El formato genérico de los PDF está aprobado.
 - Verifactu le obliga desde el 1 de julio de 2027 (ver PENDIENTES.md).
+- Pestañas en este orden: Presupuestos, Facturas, Clientes, Datos, Productos (el programa
+  abre en Presupuestos). En las líneas no se ve la unidad; el concepto ocupa casi todo el
+  ancho y crece en varias líneas. Los presupuestos no llevan «Conforme del cliente».
 
 ## Reglas que no hay que romper
 
-- Una factura emitida no se cambia ni se borra: los errores se corrigen con una
-  rectificativa (serie propia).
+- Las facturas emitidas no se borran. A petición del usuario se pueden **modificar**
+  («Modificar factura»): conservan su número, la fecha sigue en orden y en el mismo año, y
+  se rehace el PDF. Desde la interfaz ya no se hacen rectificativas (el código sigue ahí).
+  Antes de que llegue Verifactu (1 de julio de 2027) habrá que volver a bloquearlas y
+  corregir con rectificativas: avisar al usuario.
 - Las proformas y los presupuestos tienen su propia numeración y no gastan números de
   factura. Las facturas se numeran al emitirse, en orden de fecha, por año.
 - Los documentos guardan una copia de los datos del cliente y, al emitir, de la empresa.

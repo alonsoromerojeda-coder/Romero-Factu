@@ -234,7 +234,7 @@ export function ListaFacturas() {
       <div className="cabecera-pagina">
         <div>
           <h1>Facturas</h1>
-          <div className="subtitulo">Facturas normales, proformas y rectificativas</div>
+          <div className="subtitulo">Facturas normales y proformas</div>
         </div>
         <div className="fila">
           <button className="boton" onClick={() => setListado(true)}>
@@ -302,7 +302,6 @@ export function ListaFacturas() {
                 <option value="pendientes">Pendientes de cobro</option>
                 <option value="cobradas">Cobradas</option>
                 <option value="proformas">Proformas</option>
-                <option value="rectificativas">Rectificativas</option>
               </select>
             )}
           </Campo>

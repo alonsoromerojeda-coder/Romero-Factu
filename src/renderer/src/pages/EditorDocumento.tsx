@@ -22,6 +22,7 @@ import { EditorLineas, Totales } from '../components/EditorLineas'
 import {
   IconoBillete,
   IconoCarpeta,
+  IconoCerrar,
   IconoCobrado,
   IconoCopiar,
   IconoEmitir,
@@ -30,11 +31,11 @@ import {
   IconoGuardar,
   IconoImprimir,
   IconoInfo,
+  IconoLapiz,
   IconoOjo,
   IconoPapelera,
   IconoPdf,
   IconoPresupuesto,
-  IconoRectificar,
   IconoVolver
 } from '../components/Iconos'
 import { Modal } from '../components/Modal'
@@ -95,7 +96,12 @@ function formularioNuevo(tipo: TipoDocumento, ajustes: Ajustes, cliente: Cliente
 }
 
 /** Documento "de mentira" con lo que hay en pantalla, para la vista previa. */
-function documentoParaVista(form: Formulario, guardado: Documento | null, clientes: Cliente[]): Documento {
+function documentoParaVista(
+  form: Formulario,
+  guardado: Documento | null,
+  clientes: Cliente[],
+  modificando: boolean
+): Documento {
   const elegido = form.modoCliente === 'lista' && form.clienteId ? clientes.find((c) => c.id === form.clienteId) : undefined
   const ahora = new Date().toISOString()
   const base: Documento = guardado ?? {
@@ -126,7 +132,7 @@ function documentoParaVista(form: Formulario, guardado: Documento | null, client
     creado: ahora,
     actualizado: ahora
   }
-  if (guardado?.estado === 'emitida') return guardado
+  if (guardado?.estado === 'emitida' && !modificando) return guardado
   return {
     ...base,
     tipo: form.tipo,
@@ -262,6 +268,8 @@ export function EditorDocumento({
   const [htmlVista, setHtmlVista] = useState<string | null>(null)
   const [ventana, setVentana] = useState<'senal' | 'cobro' | null>(null)
   const [ocupado, setOcupado] = useState(false)
+  /** Modificando una factura ya emitida (lo pidió el usuario en vez de hacer rectificativas). */
+  const [modificando, setModificando] = useState(false)
 
   const guardado = docId ? (datos.documentos.find((d) => d.id === docId) ?? null) : null
 
@@ -283,7 +291,8 @@ export function EditorDocumento({
     )
   }
 
-  const soloLectura = guardado?.estado === 'emitida'
+  const emitida = guardado?.estado === 'emitida'
+  const soloLectura = emitida && !modificando
   const esFactura = form.tipo === 'factura' || form.tipo === 'rectificativa'
   const nombre = guardado ? nombreTipo(guardado) : nombreTipo({ tipo: form.tipo, esAnticipo: false })
   const estado = guardado ? estadoDocumento(guardado, datos.documentos) : null
@@ -403,7 +412,11 @@ export function EditorDocumento({
     setForm(formularioDesde(r.documento, iva))
     setSucio(false)
     marcarCambios(false)
-    if (!silencioso) {
+    if (r.documento.estado === 'emitida') {
+      setModificando(false)
+      if (r.aviso) await avisar('Factura modificada', r.aviso, 'aviso')
+      else notificar(`Factura ${r.documento.codigo} modificada · PDF actualizado`)
+    } else if (!silencioso) {
       notificar(r.documento.codigo ? `${nombreTipo(r.documento)} ${r.documento.codigo} guardado` : 'Borrador guardado')
     }
     return r.documento
@@ -420,7 +433,7 @@ export function EditorDocumento({
   }
 
   async function vistaPrevia() {
-    const html = await llamar(window.api.vistaPrevia(documentoParaVista(form, guardado, datos.clientes)))
+    const html = await llamar(window.api.vistaPrevia(documentoParaVista(form, guardado, datos.clientes, modificando)))
     if (html) setHtmlVista(html)
   }
 
@@ -523,18 +536,21 @@ export function EditorDocumento({
     ir({ seccion, documento: { id: r.documento.id } })
   }
 
-  async function rectificar() {
-    if (!guardado) return
-    const seguro = await confirmar(
-      '¿Hacer una factura rectificativa?',
-      `Se preparará una factura rectificativa que anula la factura ${guardado.codigo} (con los importes en negativo).\n\nPodrá revisarla y cambiarla antes de emitirla. Si hace falta, después haga una factura nueva con los datos buenos.`,
-      'Sí, prepararla'
-    )
-    if (!seguro) return
-    const r = await llamar(window.api.crearRectificativa(guardado.id))
-    if (!r) return
-    setDatos(r.datos)
-    ir({ seccion: 'facturas', documento: { id: r.documento.id } })
+  async function cancelarModificacion() {
+    if (sucio) {
+      const descartar = await confirmar(
+        '¿Descartar los cambios?',
+        'La factura se quedará como estaba.',
+        'Sí, descartar los cambios',
+        'No, seguir modificando',
+        true
+      )
+      if (!descartar) return
+    }
+    if (guardado) setForm(formularioDesde(guardado, iva))
+    setSucio(false)
+    marcarCambios(false)
+    setModificando(false)
   }
 
   async function borrar() {
@@ -641,7 +657,7 @@ export function EditorDocumento({
               <IconoCopiar /> Duplicar
             </button>
           )}
-          {guardado && !soloLectura && (
+          {guardado && !emitida && (
             <button className="boton peligro" onClick={() => conBloqueo(borrar)}>
               <IconoPapelera /> Borrar
             </button>
@@ -653,12 +669,21 @@ export function EditorDocumento({
         <div className="banner info">
           <IconoInfo />
           <div className="texto">
-            Esta factura se emitió el {fecha(guardado?.emitidaEn?.slice(0, 10))} y ya no se puede cambiar. Si hay algún
-            error, pulse «Hacer rectificativa».
+            Esta factura se emitió el {fecha(guardado?.emitidaEn?.slice(0, 10))}. Si hay algún error, pulse «Modificar
+            factura».
           </div>
         </div>
       )}
-      {!soloLectura && esFactura && (
+      {modificando && (
+        <div className="banner aviso">
+          <IconoLapiz />
+          <div className="texto">
+            <strong>Está modificando la factura {guardado?.codigo}.</strong> Conserva su número. Al pulsar «Guardar
+            cambios» se vuelve a hacer el PDF con los cambios.
+          </div>
+        </div>
+      )}
+      {!emitida && esFactura && (
         <div className="banner info">
           <IconoInfo />
           <div className="texto">
@@ -788,7 +813,7 @@ export function EditorDocumento({
         </h2>
         <div className="rejilla">
           {form.tipo === 'rectificativa' && (
-            <Campo etiqueta="Motivo de la rectificación" obligatorio className="c-12">
+            <Campo etiqueta="Motivo de la rectificación (si quiere)" className="c-12">
               {(mid) => (
                 <AreaTexto
                   id={mid}
@@ -866,15 +891,33 @@ export function EditorDocumento({
               </button>
             )}
             {guardado.tipo === 'factura' && (
-              <>
-                <button className="boton" onClick={() => conBloqueo(duplicar)}>
-                  <IconoCopiar /> Duplicar
-                </button>
-                <button className="boton" onClick={() => conBloqueo(rectificar)}>
-                  <IconoRectificar /> Hacer rectificativa
-                </button>
-              </>
+              <button className="boton" onClick={() => conBloqueo(duplicar)}>
+                <IconoCopiar /> Duplicar
+              </button>
             )}
+            <button className="boton" onClick={() => setModificando(true)}>
+              <IconoLapiz /> Modificar factura
+            </button>
+          </>
+        ) : modificando ? (
+          <>
+            <button className="boton grande" onClick={() => conBloqueo(vistaPrevia)}>
+              <IconoOjo /> Vista previa
+            </button>
+            <button className="boton grande" onClick={() => conBloqueo(cancelarModificacion)}>
+              <IconoCerrar /> Cancelar
+            </button>
+            <span className="espacio" />
+            <span className="suave">
+              Total: <strong style={{ color: 'var(--texto)', fontSize: '1.15rem' }}>{euros(total)}</strong>
+            </span>
+            <button
+              className="boton grande exito"
+              disabled={lineasConImporte.length === 0}
+              onClick={() => conBloqueo(async () => void (await guardar()))}
+            >
+              <IconoGuardar /> Guardar cambios
+            </button>
           </>
         ) : (
           <>

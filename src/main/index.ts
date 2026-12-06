@@ -1,7 +1,7 @@
 // Proceso principal: abre la ventana, guarda los datos y crea los PDF.
 
 import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron'
-import { copyFileSync, existsSync, promises as fs, readFileSync, renameSync } from 'node:fs'
+import { copyFileSync, existsSync, promises as fs, readFileSync, renameSync, statSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import type { ApiRomero, DatosApp } from '@shared/api'
 import { anioDe, nombreArchivoSeguro } from '@shared/formato'
@@ -135,11 +135,16 @@ async function generarPdf(id: string): Promise<string> {
   return ruta
 }
 
-/** Ruta del PDF; lo crea si no existe. Los presupuestos y proformas se rehacen siempre. */
+/**
+ * Ruta del PDF; lo crea si no existe. Los presupuestos y proformas se rehacen siempre, y las
+ * facturas emitidas si se han modificado después de crear el PDF.
+ */
 async function pdfActualizado(id: string): Promise<string> {
   const doc = buscarDocumento(id)
   const ruta = rutaPdf(doc, datosApp().ajustes)
-  if (ruta && doc.estado === 'emitida' && existsSync(ruta)) return ruta
+  if (ruta && doc.estado === 'emitida' && existsSync(ruta) && statSync(ruta).mtimeMs >= Date.parse(doc.actualizado)) {
+    return ruta
+  }
   return generarPdf(id)
 }
 
@@ -204,7 +209,16 @@ const manejadores: Manejadores = {
 
   guardarDocumento: async (entrada) => {
     const documento = await almacen.modificar((d) => s.guardarDocumento(d, entrada))
-    return { documento, datos: datosApp() }
+    let aviso: string | null = null
+    // Si se ha modificado una factura ya emitida, se rehace su PDF con los cambios.
+    if (documento.estado === 'emitida') {
+      try {
+        await generarPdf(documento.id)
+      } catch (error) {
+        aviso = `Los cambios están guardados, pero no se ha podido rehacer el PDF: ${(error as Error).message}`
+      }
+    }
+    return { documento, datos: datosApp(), aviso }
   },
   borrarDocumento: async (id) => {
     await almacen.modificar((d) => s.borrarDocumento(d, id))

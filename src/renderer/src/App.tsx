@@ -13,8 +13,8 @@ import { ListaFacturas, ListaPresupuestos } from './pages/ListaDocumentos'
 import { Productos } from './pages/Productos'
 
 const PESTANAS: { seccion: Seccion; texto: string; icono: ReactNode }[] = [
-  { seccion: 'facturas', texto: 'Facturas', icono: <IconoFactura /> },
   { seccion: 'presupuestos', texto: 'Presupuestos', icono: <IconoPresupuesto /> },
+  { seccion: 'facturas', texto: 'Facturas', icono: <IconoFactura /> },
   { seccion: 'clientes', texto: 'Clientes', icono: <IconoClientes /> },
   { seccion: 'datos', texto: 'Datos', icono: <IconoEmpresa /> },
   { seccion: 'productos', texto: 'Productos', icono: <IconoProductos /> }

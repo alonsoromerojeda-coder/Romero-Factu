@@ -75,6 +75,8 @@ export interface DatosEmpresa {
   email: string
   web: string
   iban: string
+  /** Código SWIFT/BIC del banco. */
+  swift: string
   /** Imagen del logo como data URL (PNG), o null si no hay logo. */
   logo: string | null
   /** Texto legal que aparece al pie de todos los documentos. */

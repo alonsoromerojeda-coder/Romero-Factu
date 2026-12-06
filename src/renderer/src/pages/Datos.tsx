@@ -230,7 +230,7 @@ export function Datos() {
       <div className="tarjeta">
         <h2>Cobros</h2>
         <div className="rejilla">
-          <Campo etiqueta="Cuenta bancaria (IBAN)" className="c-6" ayuda="Sale en los documentos para que le paguen por transferencia">
+          <Campo etiqueta="Cuenta bancaria (IBAN)" className="c-5" ayuda="Sale en los documentos para que le paguen por transferencia">
             {(id) => (
               <EntradaTexto
                 id={id}
@@ -240,7 +240,17 @@ export function Datos() {
               />
             )}
           </Campo>
-          <Campo etiqueta="Forma de pago habitual" className="c-6">
+          <Campo etiqueta="SWIFT / BIC" className="c-3" ayuda="Código del banco (para pagos desde fuera)">
+            {(id) => (
+              <EntradaTexto
+                id={id}
+                valor={e.swift}
+                alCambiar={(swift) => cambiarEmpresa({ swift })}
+                placeholder="Por ejemplo: CAIXESBBXXX"
+              />
+            )}
+          </Campo>
+          <Campo etiqueta="Forma de pago habitual" className="c-4">
             {(id) => (
               <>
                 <EntradaTexto
