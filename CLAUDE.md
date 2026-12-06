@@ -30,7 +30,9 @@ muy sencillo, en castellano, con letra y botones grandes y sin palabras técnica
 - `npm run dev` — modo desarrollo.
 - El instalador de Windows lo genera GitHub Actions (`.github/workflows/instalador.yml`).
   Al subir una etiqueta `vX.Y.Z` (igual que la versión de package.json) se publica en
-  Releases; el enlace de descarga de la última es `…/releases/latest`. Desde el entorno en
+  Releases. El instalador se llama siempre `Romero-Factu-Instalador.exe` (sin versión), así
+  que el enlace directo no cambia nunca:
+  `https://github.com/alonsoromerojeda-coder/Romero-Factu/releases/latest/download/Romero-Factu-Instalador.exe`. Desde el entorno en
   la nube no se pueden subir etiquetas (el proxy de git responde 403): la release la crea el
   usuario en GitHub (Releases → Create a new release, etiqueta vX.Y.Z, rama de trabajo).
 

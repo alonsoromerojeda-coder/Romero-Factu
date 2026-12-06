@@ -14,7 +14,8 @@ win:
     - target: nsis
       arch: [x64]
   icon: build/icon.png
-  artifactName: Romero-Factu-Instalador-${version}.${ext}
+  # Sin número de versión, para que el enlace de descarga sea siempre el mismo.
+  artifactName: Romero-Factu-Instalador.${ext}
 nsis:
   # Instalación de un solo clic: sin preguntas, para el usuario actual (no pide permisos de administrador).
   oneClick: true

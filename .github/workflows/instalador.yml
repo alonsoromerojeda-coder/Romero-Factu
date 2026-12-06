@@ -59,18 +59,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Romero-Factu-Instalador
-          path: dist/Romero-Factu-Instalador-*.exe
+          path: dist/Romero-Factu-Instalador.exe
           if-no-files-found: error
       - name: Publicar en Releases (solo con etiqueta v*)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           name: Romero Factu ${{ github.ref_name }}
-          files: dist/Romero-Factu-Instalador-*.exe
+          files: dist/Romero-Factu-Instalador.exe
           body: |
             ## Cómo instalarlo
 
-            1. Descarga el archivo `Romero-Factu-Instalador-….exe` de aquí abajo (en «Assets»).
+            1. Descarga el archivo `Romero-Factu-Instalador.exe` de aquí abajo (en «Assets»).
             2. Haz doble clic en él. Si Windows avisa de que es un programa desconocido, pulsa
                **Más información → Ejecutar de todas formas**.
             3. Se instala solo y crea el icono **Romero Factu** en el escritorio.
