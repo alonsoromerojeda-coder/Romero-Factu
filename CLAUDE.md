@@ -15,6 +15,9 @@ muy sencillo, en castellano, con letra y botones grandes y sin palabras técnica
 - Pestañas en este orden: Presupuestos, Facturas, Clientes, Datos, Productos (el programa
   abre en Presupuestos). En las líneas no se ve la unidad; el concepto ocupa casi todo el
   ancho y crece en varias líneas. Los presupuestos no llevan «Conforme del cliente».
+- Las pantallas ocupan todo el ancho de la ventana, con márgenes laterales mínimos (el
+  usuario no quiere franjas grises a los lados). Antes de cambiar el aspecto de algo
+  visible, enseñarle una captura y esperar su visto bueno.
 
 ## Reglas que no hay que romper
 

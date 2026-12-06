@@ -197,11 +197,11 @@ svg {
 .contenido {
   flex: 1;
   overflow: auto;
-  padding: 24px 28px 0;
+  padding: 18px 14px 0;
 }
 
 .pagina {
-  max-width: 1280px;
+  /* Toda la anchura de la ventana, para que haya sitio de sobra al escribir. */
   margin: 0 auto;
   padding-bottom: 40px;
 }
@@ -231,7 +231,7 @@ svg {
   background: var(--superficie);
   border: 1px solid var(--borde);
   border-radius: 14px;
-  padding: 20px 22px;
+  padding: 20px 18px;
   margin-bottom: 18px;
   box-shadow: var(--sombra);
 }
@@ -949,8 +949,8 @@ select.entrada {
 .barra-acciones {
   position: sticky;
   bottom: 0;
-  margin: 18px -28px 0;
-  padding: 14px 28px;
+  margin: 18px -14px 0;
+  padding: 14px 14px;
   background: rgba(255, 255, 255, 0.97);
   border-top: 1px solid var(--borde);
   box-shadow: 0 -4px 14px rgba(16, 24, 40, 0.06);
@@ -1023,8 +1023,8 @@ select.entrada {
 .guardar-datos {
   position: sticky;
   bottom: 0;
-  margin: 0 -28px;
-  padding: 14px 28px;
+  margin: 0 -14px;
+  padding: 14px 14px;
   background: #fff8e8;
   border-top: 2px solid #f0d29d;
   display: flex;
@@ -1045,8 +1045,7 @@ select.entrada {
 /* --- Actualizaciones -------------------------------------------------- */
 
 .aviso-actualizacion {
-  max-width: 1280px;
-  margin: 0 auto 18px;
+  margin: 0 0 18px;
 }
 
 .barra-progreso {
